@@ -1,0 +1,400 @@
+import React, { useState, useEffect } from 'react';
+import { Layers, Zap, Box, UploadCloud, ChevronRight, Calculator, CheckCircle, Cpu, Mail, Menu, X } from 'lucide-react';
+
+const App = () => {
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  
+  // 模擬報價計算機狀態
+  const [material, setMaterial] = useState('sla');
+  const [weight, setWeight] = useState(50);
+  const [estimatedPrice, setEstimatedPrice] = useState(0);
+
+  // 監聽捲動以改變導航欄樣式
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 20);
+    };
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  // 計算價格邏輯
+  useEffect(() => {
+    let basePrice = 0;
+    if (material === 'sla') basePrice = 15; // 光固化較貴
+    if (material === 'fdm') basePrice = 8; // FDM 較便宜
+    if (material === 'slm') basePrice = 50; // 金屬最貴
+    
+    // 簡單公式：基本費 + (單價 * 重量)
+    setEstimatedPrice(200 + (basePrice * weight));
+  }, [material, weight]);
+
+  return (
+    <div className="min-h-screen bg-slate-950 text-slate-100 font-sans selection:bg-cyan-500 selection:text-white">
+      
+      {/* Navigation */}
+      <nav className={`fixed w-full z-50 transition-all duration-300 ${isScrolled ? 'bg-slate-900/90 backdrop-blur-md border-b border-slate-800 shadow-lg' : 'bg-transparent'}`}>
+        <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+          <div className="flex items-center gap-2 group cursor-pointer">
+            <div className="relative">
+              <Layers className="w-8 h-8 text-cyan-400 group-hover:text-cyan-300 transition-colors" />
+              <div className="absolute inset-0 bg-cyan-400 blur-lg opacity-20 group-hover:opacity-40 transition-opacity"></div>
+            </div>
+            <span className="text-2xl font-bold tracking-tight text-white">
+              RongShin <span className="text-cyan-400">Tech</span>
+            </span>
+          </div>
+
+          {/* Desktop Menu */}
+          <div className="hidden md:flex items-center gap-8">
+            <a href="#services" className="text-slate-300 hover:text-cyan-400 transition-colors text-sm font-medium tracking-wide">服務項目</a>
+            <a href="#materials" className="text-slate-300 hover:text-cyan-400 transition-colors text-sm font-medium tracking-wide">材料庫</a>
+            <a href="#calculator" className="text-slate-300 hover:text-cyan-400 transition-colors text-sm font-medium tracking-wide">線上報價</a>
+            <button className="bg-cyan-500 hover:bg-cyan-400 text-slate-950 px-6 py-2 rounded-full font-bold transition-all shadow-[0_0_15px_rgba(6,182,212,0.3)] hover:shadow-[0_0_25px_rgba(6,182,212,0.5)]">
+              上傳圖檔
+            </button>
+          </div>
+
+          {/* Mobile Menu Toggle */}
+          <div className="md:hidden">
+            <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
+              {mobileMenuOpen ? <X className="text-cyan-400" /> : <Menu className="text-cyan-400" />}
+            </button>
+          </div>
+        </div>
+
+        {/* Mobile Menu Dropdown */}
+        {mobileMenuOpen && (
+          <div className="md:hidden bg-slate-900 border-b border-slate-800 px-6 py-4 flex flex-col gap-4">
+            <a href="#services" onClick={() => setMobileMenuOpen(false)} className="text-slate-300">服務項目</a>
+            <a href="#materials" onClick={() => setMobileMenuOpen(false)} className="text-slate-300">材料庫</a>
+            <a href="#calculator" onClick={() => setMobileMenuOpen(false)} className="text-slate-300">線上報價</a>
+          </div>
+        )}
+      </nav>
+
+      {/* Hero Section */}
+      <section className="relative pt-32 pb-20 overflow-hidden">
+        {/* Abstract Background Elements */}
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[500px] bg-cyan-500/10 rounded-full blur-[100px] -z-10 pointer-events-none"></div>
+        <div className="absolute bottom-0 right-0 w-[500px] h-[500px] bg-blue-600/10 rounded-full blur-[80px] -z-10 pointer-events-none"></div>
+
+        <div className="max-w-7xl mx-auto px-6 grid md:grid-cols-2 gap-12 items-center">
+          <div className="space-y-8">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-800/50 border border-slate-700 text-cyan-400 text-xs font-bold uppercase tracking-wider">
+              <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+              Industrial Grade Precision
+            </div>
+            <h1 className="text-5xl md:text-7xl font-extrabold leading-tight text-white">
+              將想像鑄造為<br />
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500">
+                實體未來
+              </span>
+            </h1>
+            <p className="text-lg text-slate-400 max-w-lg leading-relaxed">
+              RongShin Technology 提供醫療級與工業級 3D 列印服務。從 SLA 極致細節到 SLM 金屬燒結，我們以奈米級精度實現您的設計。
+            </p>
+            <div className="flex flex-col sm:flex-row gap-4">
+              <button className="flex items-center justify-center gap-2 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white px-8 py-4 rounded-lg font-bold text-lg transition-all shadow-lg hover:shadow-cyan-500/25">
+                <UploadCloud size={20} />
+                立即上傳模型
+              </button>
+              <button className="flex items-center justify-center gap-2 bg-slate-800/50 hover:bg-slate-800 border border-slate-700 hover:border-cyan-500/50 text-white px-8 py-4 rounded-lg font-semibold transition-all">
+                了解製程
+                <ChevronRight size={18} />
+              </button>
+            </div>
+          </div>
+
+          {/* Animated 3D Printer Simulation Visual */}
+          <div className="relative h-[400px] bg-slate-900/50 rounded-2xl border border-slate-800 flex items-center justify-center backdrop-blur-sm shadow-2xl overflow-hidden group">
+             {/* Scanning Line Animation */}
+             <div className="absolute top-0 left-0 w-full h-1 bg-cyan-400/50 shadow-[0_0_20px_rgba(34,211,238,0.8)] animate-[scan_3s_ease-in-out_infinite] z-20"></div>
+             
+             {/* Simulated Layered Object */}
+             <div className="relative z-10 flex flex-col items-center gap-1">
+                {[...Array(5)].map((_, i) => (
+                  <div key={i} className={`w-32 h-8 border-2 border-cyan-500/30 bg-cyan-900/10 rounded-lg transform transition-all duration-1000 group-hover:translate-y-2 group-hover:scale-105`} style={{
+                    opacity: 0.2 + (i * 0.2),
+                    transform: `scale(${1 - (i * 0.05)}) translateY(${i * -5}px)`
+                  }}></div>
+                ))}
+                <Cpu className="text-cyan-400 w-16 h-16 animate-pulse mt-4" />
+             </div>
+
+             {/* Grid Background */}
+             <div className="absolute inset-0 z-0 bg-[linear-gradient(rgba(6,182,212,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(6,182,212,0.05)_1px,transparent_1px)] bg-[size:20px_20px]"></div>
+          </div>
+        </div>
+      </section>
+
+      {/* Stats Section */}
+      <section className="border-y border-slate-800 bg-slate-900/30">
+        <div className="max-w-7xl mx-auto px-6 py-12 grid grid-cols-2 md:grid-cols-4 gap-8">
+          {[
+            { label: "列印精度", value: "0.025", unit: "mm" },
+            { label: "最快交期", value: "24", unit: "hr" },
+            { label: "可用材料", value: "50", unit: "+" },
+            { label: "完成專案", value: "10k", unit: "+" },
+          ].map((stat, idx) => (
+            <div key={idx} className="text-center">
+              <div className="text-3xl md:text-4xl font-bold text-white mb-1">
+                {stat.value}<span className="text-cyan-400 text-lg ml-1">{stat.unit}</span>
+              </div>
+              <div className="text-slate-400 text-sm tracking-wider uppercase">{stat.label}</div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Services Section */}
+      <section id="services" className="py-24 max-w-7xl mx-auto px-6">
+        <div className="text-center mb-16">
+          <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">核心製程技術</h2>
+          <div className="w-20 h-1 bg-cyan-500 mx-auto rounded-full mb-4"></div>
+          <p className="text-slate-400 max-w-2xl mx-auto">
+            無論是外觀驗證還是高強度結構件，RongShin 提供全方位的解決方案。
+          </p>
+        </div>
+
+        <div className="grid md:grid-cols-3 gap-8">
+          {/* Service Card 1 */}
+          <div className="bg-slate-900 rounded-2xl p-8 border border-slate-800 hover:border-cyan-500/50 transition-all hover:-translate-y-2 group">
+            <div className="w-14 h-14 bg-slate-800 rounded-lg flex items-center justify-center mb-6 group-hover:bg-cyan-500/10 transition-colors">
+              <Layers className="text-cyan-400" size={32} />
+            </div>
+            <h3 className="text-xl font-bold text-white mb-3">SLA 光固化</h3>
+            <p className="text-slate-400 text-sm leading-relaxed mb-6">
+              利用雷射光束逐層固化液態樹脂。表面極度光滑，細節表現優異，適合模型公仔與精細零件驗證。
+            </p>
+            <ul className="space-y-2">
+              {['高解析度表面', '透明材質選項', '類 ABS 韌性材料'].map((item, i) => (
+                <li key={i} className="flex items-center gap-2 text-slate-300 text-sm">
+                  <CheckCircle size={14} className="text-cyan-500" /> {item}
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Service Card 2 */}
+          <div className="bg-slate-900 rounded-2xl p-8 border border-slate-800 hover:border-cyan-500/50 transition-all hover:-translate-y-2 group relative overflow-hidden">
+            <div className="absolute top-0 right-0 bg-cyan-500 text-slate-900 text-xs font-bold px-3 py-1 rounded-bl-lg">熱門選擇</div>
+            <div className="w-14 h-14 bg-slate-800 rounded-lg flex items-center justify-center mb-6 group-hover:bg-cyan-500/10 transition-colors">
+              <Box className="text-cyan-400" size={32} />
+            </div>
+            <h3 className="text-xl font-bold text-white mb-3">FDM 工業級熱熔</h3>
+            <p className="text-slate-400 text-sm leading-relaxed mb-6">
+              使用真實工程熱塑性塑料。結構強度高，耐溫耐化學性佳，適合功能性測試與治具生產。
+            </p>
+            <ul className="space-y-2">
+              {['耐高溫 (PEEK/Ultem)', '成本效益高', '大尺寸列印'].map((item, i) => (
+                <li key={i} className="flex items-center gap-2 text-slate-300 text-sm">
+                  <CheckCircle size={14} className="text-cyan-500" /> {item}
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Service Card 3 */}
+          <div className="bg-slate-900 rounded-2xl p-8 border border-slate-800 hover:border-cyan-500/50 transition-all hover:-translate-y-2 group">
+            <div className="w-14 h-14 bg-slate-800 rounded-lg flex items-center justify-center mb-6 group-hover:bg-cyan-500/10 transition-colors">
+              <Zap className="text-cyan-400" size={32} />
+            </div>
+            <h3 className="text-xl font-bold text-white mb-3">SLM 金屬燒結</h3>
+            <p className="text-slate-400 text-sm leading-relaxed mb-6">
+              直接將金屬粉末燒結成型。密度高達 99.9%，機械性質等同或優於鑄造件，適合航太與醫療植入物。
+            </p>
+            <ul className="space-y-2">
+              {['鈦合金 / 不鏽鋼 / 鋁', '複雜流道設計', '無需開模'].map((item, i) => (
+                <li key={i} className="flex items-center gap-2 text-slate-300 text-sm">
+                  <CheckCircle size={14} className="text-cyan-500" /> {item}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      {/* Price Calculator Section (Web App Feature) */}
+      <section id="calculator" className="py-20 bg-slate-900 relative border-y border-slate-800">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_50%,rgba(6,182,212,0.05),transparent_40%)]"></div>
+        <div className="max-w-6xl mx-auto px-6 relative z-10 grid md:grid-cols-2 gap-16 items-center">
+          
+          <div>
+            <h2 className="text-3xl md:text-4xl font-bold text-white mb-6">
+              即時報價試算
+            </h2>
+            <p className="text-slate-400 mb-8 leading-relaxed">
+              不確定專案預算？使用我們的快速估算器。只需輸入重量與選擇材料，即可獲得初步報價。對於複雜幾何圖形，建議直接上傳檔案進行 AI 分析。
+            </p>
+            
+            <div className="space-y-4">
+               <div className="flex items-start gap-4">
+                 <div className="w-10 h-10 rounded-full bg-cyan-500/20 flex items-center justify-center text-cyan-400 shrink-0">1</div>
+                 <div>
+                   <h4 className="text-white font-bold">選擇製程</h4>
+                   <p className="text-sm text-slate-400">根據外觀需求或強度需求選擇</p>
+                 </div>
+               </div>
+               <div className="flex items-start gap-4">
+                 <div className="w-10 h-10 rounded-full bg-cyan-500/20 flex items-center justify-center text-cyan-400 shrink-0">2</div>
+                 <div>
+                   <h4 className="text-white font-bold">輸入參數</h4>
+                   <p className="text-sm text-slate-400">預估模型的重量或體積</p>
+                 </div>
+               </div>
+               <div className="flex items-start gap-4">
+                 <div className="w-10 h-10 rounded-full bg-cyan-500/20 flex items-center justify-center text-cyan-400 shrink-0">3</div>
+                 <div>
+                   <h4 className="text-white font-bold">獲得報價</h4>
+                   <p className="text-sm text-slate-400">系統即時產生預估費用</p>
+                 </div>
+               </div>
+            </div>
+          </div>
+
+          {/* Calculator Card */}
+          <div className="bg-slate-800/50 backdrop-blur-xl p-8 rounded-2xl border border-slate-700 shadow-2xl">
+            <div className="flex items-center gap-2 mb-6 text-cyan-400">
+              <Calculator size={24} />
+              <span className="font-bold uppercase tracking-wider">Estimate Price</span>
+            </div>
+
+            <div className="space-y-6">
+              {/* Material Selection */}
+              <div>
+                <label className="block text-sm font-medium text-slate-300 mb-2">列印材質</label>
+                <div className="grid grid-cols-3 gap-2">
+                  <button 
+                    onClick={() => setMaterial('sla')}
+                    className={`py-2 px-4 rounded-lg text-sm font-semibold transition-all ${material === 'sla' ? 'bg-cyan-500 text-slate-900' : 'bg-slate-700 text-slate-400 hover:bg-slate-600'}`}
+                  >
+                    SLA 樹脂
+                  </button>
+                  <button 
+                    onClick={() => setMaterial('fdm')}
+                    className={`py-2 px-4 rounded-lg text-sm font-semibold transition-all ${material === 'fdm' ? 'bg-cyan-500 text-slate-900' : 'bg-slate-700 text-slate-400 hover:bg-slate-600'}`}
+                  >
+                    FDM 塑膠
+                  </button>
+                  <button 
+                    onClick={() => setMaterial('slm')}
+                    className={`py-2 px-4 rounded-lg text-sm font-semibold transition-all ${material === 'slm' ? 'bg-cyan-500 text-slate-900' : 'bg-slate-700 text-slate-400 hover:bg-slate-600'}`}
+                  >
+                    SLM 金屬
+                  </button>
+                </div>
+              </div>
+
+              {/* Weight Slider */}
+              <div>
+                <div className="flex justify-between text-sm text-slate-300 mb-2">
+                  <label>模型預估重量</label>
+                  <span className="text-cyan-400 font-mono">{weight} g</span>
+                </div>
+                <input 
+                  type="range" 
+                  min="10" 
+                  max="1000" 
+                  step="10"
+                  value={weight}
+                  onChange={(e) => setWeight(parseInt(e.target.value))}
+                  className="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-cyan-500"
+                />
+                <div className="flex justify-between text-xs text-slate-500 mt-1">
+                  <span>10g</span>
+                  <span>1000g</span>
+                </div>
+              </div>
+
+              {/* Total Display */}
+              <div className="pt-6 border-t border-slate-700">
+                <div className="flex justify-between items-end">
+                  <span className="text-slate-400 text-sm">預估費用 (NTD)</span>
+                  <span className="text-4xl font-bold text-white tracking-tight">
+                    ${estimatedPrice.toLocaleString()}
+                  </span>
+                </div>
+                <p className="text-xs text-slate-500 mt-2 text-right">*僅供參考，實際報價以 3D 檔案分析為準</p>
+              </div>
+
+              <button className="w-full bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold py-3 rounded-lg transition-colors mt-4">
+                開始專案
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="bg-slate-950 pt-20 pb-10 border-t border-slate-900">
+        <div className="max-w-7xl mx-auto px-6">
+          <div className="grid md:grid-cols-4 gap-12 mb-16">
+            <div className="col-span-1 md:col-span-1">
+              <div className="flex items-center gap-2 mb-6">
+                 <Layers className="text-cyan-500" />
+                 <span className="text-xl font-bold text-white">RongShin</span>
+              </div>
+              <p className="text-slate-500 text-sm leading-relaxed">
+                專注於高階積層製造技術，為工程師與設計師提供最可靠的快速打樣與小批量生產服務。
+              </p>
+            </div>
+            
+            <div>
+              <h4 className="text-white font-bold mb-6">服務</h4>
+              <ul className="space-y-3 text-sm text-slate-400">
+                <li className="hover:text-cyan-400 cursor-pointer">SLA 光固化</li>
+                <li className="hover:text-cyan-400 cursor-pointer">SLS 粉末燒結</li>
+                <li className="hover:text-cyan-400 cursor-pointer">FDM 工業級</li>
+                <li className="hover:text-cyan-400 cursor-pointer">真空注型</li>
+              </ul>
+            </div>
+
+            <div>
+              <h4 className="text-white font-bold mb-6">資源</h4>
+              <ul className="space-y-3 text-sm text-slate-400">
+                <li className="hover:text-cyan-400 cursor-pointer">設計規範</li>
+                <li className="hover:text-cyan-400 cursor-pointer">材料數據表</li>
+                <li className="hover:text-cyan-400 cursor-pointer">成功案例</li>
+                <li className="hover:text-cyan-400 cursor-pointer">FAQ</li>
+              </ul>
+            </div>
+
+            <div>
+              <h4 className="text-white font-bold mb-6">聯絡我們</h4>
+              <ul className="space-y-3 text-sm text-slate-400">
+                <li className="flex items-center gap-2">
+                  <Mail size={16} /> sales@rongshin-tech.com
+                </li>
+                <li>台北市內湖科學園區...</li>
+                <li>02-2345-6789</li>
+              </ul>
+            </div>
+          </div>
+          
+          <div className="border-t border-slate-900 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
+            <p className="text-slate-600 text-sm">© 2025 RongShin Technology. All rights reserved.</p>
+            <div className="flex gap-6 text-slate-600 text-sm">
+              <span className="hover:text-white cursor-pointer">隱私權政策</span>
+              <span className="hover:text-white cursor-pointer">服務條款</span>
+            </div>
+          </div>
+        </div>
+      </footer>
+      
+      {/* Global CSS for animations */}
+      <style>{`
+        @keyframes scan {
+          0%, 100% { top: 0; opacity: 0; }
+          10% { opacity: 1; }
+          90% { opacity: 1; }
+          100% { top: 100%; opacity: 0; }
+        }
+      `}</style>
+    </div>
+  );
+};
+
+export default App;
